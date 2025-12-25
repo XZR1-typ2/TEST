@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kawaii File Portal</title>
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --bg-color: #050505;
+            --card-bg: #111111;
+            --primary-blue: #00f2ff;
+            --glossy-blue: #0077ff;
+            --text-color: #ffffff;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- UTILITIES --- */
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- SCREEN 1: HOMEPAGE --- */
+        #screen-1 {
+            width: 100%;
+            text-align: center;
+        }
+
+        .hero-section {
+            min-height: 90vh; /* Forces scroll */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            text-shadow: 0 0 10px var(--primary-blue);
+            margin-bottom: 10px;
+            background: linear-gradient(to bottom, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-gif {
+            max-width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.3);
+            border: 2px solid #333;
+        }
+
+        .scroll-hint {
+            margin-top: 20px;
+            color: #888;
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        /* Bottom Section of Screen 1 */
+        .action-section {
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(to top, #0a0a0a, transparent);
+            border-top: 1px solid #222;
+        }
+
+        .action-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .side-gif {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--primary-blue);
+        }
+
+        /* --- GLOSSY BUTTONS --- */
+        .glossy-btn {
+            background: linear-gradient(180deg, var(--primary-blue) 0%, var(--glossy-blue) 100%);
+            border: none;
+            padding: 15px 40px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 119, 255, 0.4), inset 0 1px 0 rgba(255,255,255,0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .glossy-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 119, 255, 0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+        }
+
+        .glossy-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Shining effect animation */
+        .glossy-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        /* --- LOADING SCREEN --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(0, 242, 255, 0.3);
+            border-top: 5px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- SCREEN 2: FILE HOST --- */
+        #screen-2 {
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .file-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid var(--glossy-blue);
+            box-shadow: 0 0 30px rgba(0, 119, 255, 0.2);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .file-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #00ff88;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            background: rgba(0, 255, 136, 0.1);
+            padding: 5px 12px;
+            border-radius: 15px;
+            border: 1px solid #00ff88;
+        }
+
+        /* --- POPUP OVERLAY --- */
+        #final-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .popup-content {
+            background: linear-gradient(135deg, #111, #222);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid var(--primary-blue);
+            box-shadow: 0 0 50px var(--glossy-blue);
+            width: 90%;
+            max-width: 350px;
+            position: relative;
+        }
+
+        .popup-gif {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #444;
+        }
+
+        .popup-text {
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .close-popup {
+            margin-top: 20px;
+            background: transparent;
+            border: 1px solid #555;
+            color: #aaa;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 480px) {
+            .action-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1 -->
+    <div id="screen-1" class="container">
+        <div class="hero-section">
+            <h1>Hi there!</h1>
+            <img src="https://i.postimg.cc/3xjF267x/Kawaii-GIF.gif" alt="Kawaii Welcome" class="main-gif">
+            <p style="color: #aaa; max-width: 80%;">Welcome to the portal. Scroll down to access your content.</p>
+            <div class="scroll-hint">↓ Scroll Down ↓</div>
+        </div>
+
+        <div class="action-section">
+            <div class="action-container">
+                <img src="https://i.postimg.cc/K8bHXt8B/girl-GIF.gif" alt="Girl Side" class="side-gif">
+                <button class="glossy-btn" onclick="startProcess()">Go to file!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loading-screen" class="hidden">
+        <div class="spinner"></div>
+        <h2 style="color: var(--primary-blue);">Checking availability...</h2>
+    </div>
+
+    <!-- SCREEN 2 -->
+    <div id="screen-2" class="container hidden">
+        <div class="file-card">
+            <div class="file-icon">📄</div>
+            <h2 style="margin-bottom: 10px;">heres you file! (testing mode)</h2>
+            <p style="color: #888; margin-bottom: 20px;">Your requested file is ready.</p>
+            
+            <button class="glossy-btn" onclick="downloadFile()">Download File</button>
+            
+            <div class="verified-badge">
+                <span>✓</span> Verified Safe (may be deemed suspicious by AV)
+            </div>
+        </div>
+    </div>
+
+    <!-- FINAL POPUP -->
+    <div id="final-popup" class="hidden">
+        <div class="popup-content">
+            <img src="https://i.postimg.cc/rsSNgYWv/anime-girl-GIF.gif" alt="Success" class="popup-gif">
+            <div class="popup-text">Downloading...<br>Thanks!</div>
+            <button class="close-popup" onclick="closePopup()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const screen1 = document.getElementById('screen-1');
+        const screen2 = document.getElementById('screen-2');
+        const loadingScreen = document.getElementById('loading-screen');
+        const finalPopup = document.getElementById('final-popup');
+
+        function startProcess() {
+            loadingScreen.classList.remove('hidden');
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+                screen1.classList.add('hidden');
+                screen2.classList.remove('hidden');
+                window.scrollTo(0, 0);
+            }, 2500); 
+        }
+
+        function downloadFile() {
+            // Using a dummy binary blob to represent the EXE file format (PE header)
+            // This ensures the browser treats it as the requested file type.
+            const fileContent = new Uint8Array([
+                0x4D, 0x5A, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 
+                0xFF, 0xFF, 0x00, 0x00, 0xB8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
+                0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+            ]); 
+            const blob = new Blob([fileContent], { type: 'application/x-msdownload' });
+            const url = window.URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            // EXACT FILE NAME AS REQUESTED
+            a.download = 'test [2025].sfx.exe';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            finalPopup.classList.remove('hidden');
+        }
+
+        function closePopup() {
+            finalPopup.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
